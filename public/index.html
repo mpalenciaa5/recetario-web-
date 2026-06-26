@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- SEO Meta Tags -->
+    <title>EL SAZÓN ÚNICO - Muro Social e Inteligente de Recetas de Cocina</title>
+    <meta name="description" content="EL SAZÓN ÚNICO es un muro interactivo donde amantes de la gastronomía pueden buscar recetas por ingredientes en la nube, publicar sus propias creaciones, comentarlas y calificarlas." />
+    <meta name="keywords" content="recetas, cocina, NoSQL, muro social, gastronomia, ingredientes, calificaciones, mongodb, express" />
+    <meta name="author" content="Antigravity" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Cabecera / Navbar -->
+    <header class="navbar glass-container">
+      <div class="navbar-brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 18h12a2 2 0 0 0 2-2V8a6 6 0 0 0-12 0v8a2 2 0 0 0 2 2Z" />
+          <path d="M9 18v3a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-3" />
+          <path d="M12 2v2" />
+          <path d="M7 4h10" />
+        </svg>
+        <span>EL SAZÓN ÚNICO</span>
+      </div>
+      <div class="navbar-actions">
+        <button class="btn btn-secondary btn-icon" id="theme-toggle-btn" title="Cambiar Tema">
+          <!-- Icono de Sol por defecto (modo oscuro activo) -->
+          <svg id="theme-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+        
+        <!-- Estado de Autenticación de Usuario -->
+        <div id="auth-status-container" class="auth-status-container">
+          <button class="btn btn-secondary" id="open-auth-modal-btn">
+            <span>Iniciar Sesión</span>
+          </button>
+        </div>
+
+        <button class="btn btn-primary" id="open-publish-modal-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5v14" />
+          </svg>
+          <span>Compartir Receta</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container">
+      
+      <!-- Sección de Introducción -->
+      <section class="intro-section">
+        <h1 class="main-title">Muro Social de Recetas</h1>
+        <p class="main-subtitle">
+          Descubra platillos increíbles buscando por los ingredientes que tiene en casa. Publique sus secretos de cocina, califique con estrellas y deje sus comentarios.
+        </p>
+      </section>
+
+      <!-- Panel de Búsqueda y Filtros NoSQL -->
+      <section class="search-filter-section glass-container">
+        <div class="search-flex-container">
+          <!-- Buscador por ingrediente -->
+          <div class="search-bar-wrapper">
+            <span class="search-icon-svg">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </span>
+            <input 
+              type="text" 
+              class="search-input" 
+              id="ingredient-search" 
+              placeholder="¿Qué ingredientes tiene en casa? (Ej. piña, queso, limon...)" 
+            />
+          </div>
+          
+          <!-- Selector de Dificultad -->
+          <div class="filter-select-wrapper">
+            <select id="difficulty-filter" class="input-field">
+              <option value="">Cualquier dificultad</option>
+              <option value="fácil">Fácil</option>
+              <option value="media">Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+
+          <!-- Selector de Categoría -->
+          <div class="filter-select-wrapper">
+            <select id="category-filter" class="input-field">
+              <option value="">Cualquier tipo</option>
+              <option value="desayuno">Desayuno</option>
+              <option value="almuerzo">Almuerzo</option>
+              <option value="cena">Cena</option>
+              <option value="postre">Postre</option>
+              <option value="otros">Otros</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Muro / Grid de Recetas -->
+      <section class="recipe-wall-section">
+        <div class="recipe-grid" id="recipe-wall">
+          <!-- Las tarjetas se inyectarán dinámicamente mediante JS -->
+          <div class="loading-state">Cargando delicias gastronómicas en la nube...</div>
+        </div>
+      </section>
+    </main>
+
+
+
+    <!-- --- MODAL 1: DETALLE DE RECETA --- -->
+    <div class="modal-overlay" id="detail-modal" style="display: none;">
+      <div class="modal-content glass-container">
+        <!-- Encabezado con Imagen de Fondo -->
+        <div class="recipe-detail-header" id="modal-header-bg">
+          <div class="recipe-detail-overlay" style="display: flex; flex-direction: row; justify-content: space-between; align-items: flex-end; width: 100%; box-sizing: border-box;">
+            <div style="flex: 1; padding-right: 16px;">
+              <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                <span class="recipe-detail-badge" id="modal-detail-difficulty" style="margin-bottom: 0;">Media</span>
+                <span class="recipe-detail-badge" id="modal-detail-category" style="background: var(--brand-secondary); margin-bottom: 0;">Postre</span>
+              </div>
+              <h2 class="recipe-detail-title" id="modal-detail-title">Título de la Receta</h2>
+              <p class="recipe-detail-desc" id="modal-detail-desc">Descripción detallada de la receta.</p>
+              
+              <!-- Badge de Perfil del Creador -->
+              <div class="recipe-detail-author-badge" id="modal-author-badge">
+                <div class="author-avatar" id="modal-author-avatar">A</div>
+                <span>Por <span id="modal-recipe-author">@Anónimo</span></span>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="edit-recipe-btn" style="display: none; margin-bottom: 8px; gap: 8px; align-items: center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+              <span>Editar</span>
+            </button>
+            <button class="btn btn-secondary" id="delete-recipe-btn" style="display: none; margin-bottom: 8px; gap: 8px; align-items: center; background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); color: #ef4444; margin-left: 8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/>
+              </svg>
+              <span>Eliminar</span>
+            </button>
+          </div>
+          <button class="btn btn-secondary btn-icon close-modal-btn" id="close-detail-modal-btn" title="Cerrar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body-container">
+          <div class="recipe-detail-grid">
+            
+            <!-- Columna Izquierda: Ingredientes y Preparación -->
+            <div class="detail-left-column">
+              
+              <!-- Tiempos -->
+              <div class="recipe-times-bar" style="grid-template-columns: repeat(4, 1fr) !important;">
+                <div class="time-item">
+                  <span class="time-label">Preparación</span>
+                  <strong class="time-value" id="modal-prep-time">25 min</strong>
+                </div>
+                <div class="time-item">
+                  <span class="time-label">Cocción</span>
+                  <strong class="time-value" id="modal-cook-time">35 min</strong>
+                </div>
+                <div class="time-item">
+                  <span class="time-label font-gold">Calificación</span>
+                  <strong class="time-value font-gold" id="modal-rating-avg">⭐ 4.8</strong>
+                </div>
+                <div class="time-item">
+                  <span class="time-label">Autor</span>
+                  <strong class="time-value" id="modal-recipe-author-text">@Anónimo</strong>
+                </div>
+              </div>
+
+              <!-- Ingredientes -->
+              <div class="recipe-section">
+                <h3 class="recipe-section-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                  </svg>
+                  <span>Ingredientes Necesarios</span>
+                </h3>
+                <ul class="ingredients-checklist" id="modal-ingredients-list">
+                  <!-- Se inyectan con JS -->
+                </ul>
+              </div>
+
+              <!-- Preparación -->
+              <div class="recipe-section">
+                <h3 class="recipe-section-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v14.5M16 6h-6M16 10h-6" />
+                  </svg>
+                  <span>Paso a Paso</span>
+                </h3>
+                <ol class="instructions-ordered-list" id="modal-instructions-list">
+                  <!-- Se inyectan con JS -->
+                </ol>
+              </div>
+            </div>
+
+            <!-- Columna Derecha: Sección Social (Comentarios y Valoraciones) -->
+            <div class="detail-right-column">
+              <div class="social-section glass-container">
+                <h3 class="social-title">Opiniones de la Comunidad</h3>
+                
+                <!-- Formulario de Calificaciones y Comentarios -->
+                <form id="comment-form" class="comment-form">
+                  <div class="input-group">
+                    <label class="input-label" for="comment-username">Nombre o Apodo</label>
+                    <input type="text" id="comment-username" class="input-field" placeholder="Ej. ChefGourmet" required />
+                  </div>
+                  
+                  <!-- Selector de Estrellas -->
+                  <div class="input-group">
+                    <label class="input-label">Calificación</label>
+                    <div class="rating-stars-container">
+                      <input type="radio" name="rating" id="star-5" value="5" required />
+                      <label for="star-5" title="5 estrellas">★</label>
+                      <input type="radio" name="rating" id="star-4" value="4" />
+                      <label for="star-4" title="4 estrellas">★</label>
+                      <input type="radio" name="rating" id="star-3" value="3" />
+                      <label for="star-3" title="3 estrellas">★</label>
+                      <input type="radio" name="rating" id="star-2" value="2" />
+                      <label for="star-2" title="2 estrellas">★</label>
+                      <input type="radio" name="rating" id="star-1" value="1" />
+                      <label for="star-1" title="1 estrella">★</label>
+                    </div>
+                  </div>
+
+                  <div class="input-group">
+                    <label class="input-label" for="comment-text">Escriba su comentario</label>
+                    <textarea id="comment-text" class="input-field" rows="3" placeholder="¿Qué tal le pareció la receta? ¿Hizo algún cambio?" required></textarea>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <span>Enviar Opinión</span>
+                  </button>
+                </form>
+
+                <hr class="divider" />
+
+                <!-- Lista de Comentarios Inyectados -->
+                <div class="comments-scroll-list" id="modal-comments-container">
+                  <!-- Se inyectan con JS -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- --- MODAL 2: COMPARTIR / PUBLICAR RECETA --- -->
+    <div class="modal-overlay" id="publish-modal" style="display: none;">
+      <div class="modal-content glass-container" style="max-width: 650px;">
+        <!-- Cabecera de Publicación -->
+        <div class="publish-header">
+          <h2 class="publish-title">Publicar Nueva Receta en el Muro</h2>
+        </div>
+
+        <!-- Formulario -->
+        <form id="publish-recipe-form" class="publish-form">
+          <div class="input-row-grid">
+            <div class="input-group">
+              <label class="input-label" for="new-recipe-title">Título de la Receta *</label>
+              <input type="text" id="new-recipe-title" class="input-field" placeholder="Ej. Empanadas de Piña Rústicas" required />
+            </div>
+            <div class="input-group">
+              <label class="input-label" id="recipe-image-label" for="new-recipe-image">URL de Imagen (Opcional)</label>
+              <input type="url" id="new-recipe-image" class="input-field" placeholder="https://images.unsplash.com/..." />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="new-recipe-desc">Descripción de la Receta *</label>
+            <textarea id="new-recipe-desc" class="input-field" rows="2" placeholder="Describa brevemente qué hace único a su platillo..." required></textarea>
+          </div>
+
+          <div class="input-row-grid">
+            <div class="input-group">
+              <label class="input-label" for="new-recipe-prep">Prep. (minutos)</label>
+              <input type="number" id="new-recipe-prep" class="input-field" min="1" value="15" />
+            </div>
+            <div class="input-group">
+              <label class="input-label" for="new-recipe-cook">Cocción (minutos)</label>
+              <input type="number" id="new-recipe-cook" class="input-field" min="0" value="20" />
+            </div>
+          </div>
+
+          <div class="input-row-grid" style="margin-top: 16px;">
+            <div class="input-group">
+              <label class="input-label" for="new-recipe-difficulty">Dificultad</label>
+              <select id="new-recipe-difficulty" class="input-field">
+                <option value="fácil">Fácil</option>
+                <option value="media" selected>Media</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label class="input-label" for="new-recipe-category">Tipo de Comida / Categoría *</label>
+              <select id="new-recipe-category" class="input-field" required>
+                <option value="desayuno">Desayuno</option>
+                <option value="almuerzo">Almuerzo</option>
+                <option value="cena">Cena</option>
+                <option value="postre">Postre</option>
+                <option value="otros" selected>Otros</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Ingredientes (Texto multilínea para simplificar y dar flexibilidad) -->
+          <div class="input-group">
+            <label class="input-label" for="new-recipe-ingredients">Ingredientes * <span class="label-hint">(Uno por línea, especifique cantidad y nombre)</span></label>
+            <textarea id="new-recipe-ingredients" class="input-field" rows="4" placeholder="Ej:&#10;1 kg de lomo de cerdo&#10;100g de pasta de achiote&#10;1 taza de piña picada" required></textarea>
+          </div>
+
+          <!-- Instrucciones (Texto multilínea) -->
+          <div class="input-group">
+            <label class="input-label" for="new-recipe-instructions">Instrucciones / Pasos * <span class="label-hint">(Uno por línea)</span></label>
+            <textarea id="new-recipe-instructions" class="input-field" rows="4" placeholder="Ej:&#10;Limpiar y cortar los ingredientes en trozos medianos.&#10;Marinar la carne en el adobo durante 2 horas.&#10;Cocinar a fuego medio hasta dorar." required></textarea>
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="publish-actions">
+            <button type="button" class="btn btn-secondary close-modal-btn" id="cancel-publish-btn">Cancelar</button>
+            <button type="submit" class="btn btn-primary">
+              <span>Publicar en el Muro</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- --- MODAL 3: AUTENTICACIÓN (INICIAR SESIÓN / REGISTRARSE) --- -->
+    <div class="modal-overlay" id="auth-modal" style="display: none;">
+      <div class="modal-content glass-container" style="max-width: 400px;">
+        <!-- Cabecera del Modal -->
+        <div class="publish-header" style="padding: 20px 24px 10px 24px; border-bottom: none;">
+          <h2 class="publish-title" id="auth-modal-title" style="font-size: 1.3rem;">Iniciar Sesión</h2>
+          <button class="btn btn-secondary btn-icon close-modal-btn" id="close-auth-modal-btn" title="Cerrar" style="position: static;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Pestañas de Alternancia -->
+        <div class="auth-tabs" style="display: flex; border-bottom: 1px solid var(--border-color); padding: 0 24px;">
+          <button type="button" class="auth-tab active" id="tab-login" style="flex: 1; padding: 10px 0; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 2px solid var(--brand-primary); color: var(--text-primary);">Iniciar Sesión</button>
+          <button type="button" class="auth-tab" id="tab-register" style="flex: 1; padding: 10px 0; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; color: var(--text-muted);">Crear Cuenta</button>
+        </div>
+
+        <!-- Formulario -->
+        <form id="auth-form" class="publish-form" style="padding: 24px;">
+          <div class="input-group">
+            <label class="input-label" for="auth-username">Nombre de Usuario</label>
+            <input type="text" id="auth-username" class="input-field" placeholder="Ej. ChefCarlos" required />
+          </div>
+          <div class="input-group" style="margin-top: 16px;">
+            <label class="input-label" for="auth-password">Contraseña</label>
+            <input type="password" id="auth-password" class="input-field" placeholder="••••••••" required />
+          </div>
+
+          <!-- Correo Electrónico (Gmail) (se muestra solo en registro) -->
+          <div class="input-group" id="email-group" style="display: none; margin-top: 16px;">
+            <label class="input-label" for="auth-email">Correo Electrónico (Gmail) *</label>
+            <input type="email" id="auth-email" class="input-field" placeholder="ejemplo@gmail.com" />
+          </div>
+          
+          <!-- Confirmar Contraseña (se muestra solo en registro) -->
+          <div class="input-group" id="confirm-password-group" style="display: none; margin-top: 16px;">
+            <label class="input-label" for="auth-confirm-password">Confirmar Contraseña</label>
+            <input type="password" id="auth-confirm-password" class="input-field" placeholder="••••••••" />
+          </div>
+
+          <!-- Requisitos de Contraseña (se muestra solo en registro) -->
+          <div id="password-requirements" class="password-requirements" style="display: none; margin-top: 16px;">
+            <p class="requirements-title" style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Requisitos de seguridad:</p>
+            <ul class="requirements-list" style="list-style: none; padding: 0; margin: 0; font-size: 0.8rem;">
+              <li id="req-length" class="requirement invalid" style="margin-bottom: 4px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+                <span class="status-icon">○</span> Mínimo 8 caracteres
+              </li>
+              <li id="req-case" class="requirement invalid" style="margin-bottom: 4px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+                <span class="status-icon">○</span> Mayúscula y minúscula
+              </li>
+              <li id="req-number" class="requirement invalid" style="margin-bottom: 4px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+                <span class="status-icon">○</span> Al menos un número
+              </li>
+              <li id="req-match" class="requirement invalid" style="margin-bottom: 4px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+                <span class="status-icon">○</span> Las contraseñas coinciden
+              </li>
+            </ul>
+          </div>
+          
+          <!-- Mensaje de Alerta -->
+          <div id="auth-message" class="auth-message" style="display: none; margin-top: 16px; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 500;"></div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 24px;" id="auth-submit-btn">
+            <span>Ingresar a mi Cuenta</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Script de Control -->
+    <script src="app.js"></script>
+  </body>
+</html>

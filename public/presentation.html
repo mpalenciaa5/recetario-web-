@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentación del Proyecto - El Sazón Único</title>
+  
+  <!-- Tipografía Premium -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* --- Variables del Sistema de Diseño --- */
+    :root {
+      --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      
+      --bg-primary: #faf6ee;       /* Crema acogedor */
+      --bg-card: #ffffff;          /* Blanco puro */
+      --text-primary: #322724;     /* Cacao profundo */
+      --text-secondary: #685954;   /* Arcilla medio */
+      --text-muted: #9c8c87;       /* Tierra suave */
+      
+      --brand-primary: #e78e56;     /* Terracota zanahoria */
+      --brand-secondary: #317058;   /* Verde albahaca */
+      --brand-gold: #efa94a;        /* Dorado cálido */
+      
+      --gradient-primary: linear-gradient(135deg, #e78e56 0%, #f5b07e 100%);
+      --gradient-bg: radial-gradient(circle at 50% 50%, #ffffff 0%, #faf6ee 100%);
+      
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --shadow-lg: 0 20px 50px rgba(50, 39, 36, 0.08);
+      
+      --transition-normal: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* --- Estilos Generales --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-primary);
+      background-image: var(--gradient-bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* --- Contenedor de Diapositivas --- */
+    .presentation-container {
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      position: relative;
+      width: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      width: 90%;
+      max-width: 1000px;
+      height: 80vh;
+      max-height: 620px;
+      background: var(--bg-card);
+      border: 1px solid #eadece;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(30px) scale(0.98);
+      pointer-events: none;
+      transition: opacity var(--transition-normal), transform var(--transition-normal);
+      z-index: 1;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    /* --- Encabezado de Diapositiva --- */
+    .slide-header {
+      border-bottom: 2px solid #faf6ee;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .slide-category {
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--brand-primary);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    /* --- Contenido de Diapositiva --- */
+    .slide-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    /* Estilo del Scrollbar elegante y discreto dentro de las diapositivas */
+    .slide-content::-webkit-scrollbar {
+      width: 6px;
+    }
+    .slide-content::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .slide-content::-webkit-scrollbar-thumb {
+      background: var(--text-muted);
+      border-radius: var(--radius-full);
+    }
+    .slide-content::-webkit-scrollbar-thumb:hover {
+      background: var(--brand-primary);
+    }
+
+    /* --- Estilo Diapositiva de Portada --- */
+    .slide-cover {
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(180deg, #ffffff 0%, #fdfbf7 100%);
+    }
+
+    .cover-badge {
+      background: rgba(231, 142, 86, 0.1);
+      color: var(--brand-primary);
+      padding: 6px 16px;
+      border-radius: var(--radius-full);
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      border: 1px solid rgba(231, 142, 86, 0.2);
+    }
+
+    .cover-title {
+      font-family: var(--font-heading);
+      font-size: 4rem;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .cover-subtitle {
+      font-family: var(--font-body);
+      font-size: 1.4rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 32px auto;
+    }
+
+    .cover-meta {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-top: 1px solid #eadece;
+      padding-top: 20px;
+      width: 80%;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    /* --- Contenido Estructurado --- */
+    .slide-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .slide-list {
+      list-style: none;
+    }
+
+    .slide-list li {
+      position: relative;
+      padding-left: 28px;
+      margin-bottom: 18px;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+    }
+
+    .slide-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--brand-primary);
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .slide-list strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* --- Bloques Destacados --- */
+    .highlight-box {
+      background: #fcf9f2;
+      border-left: 4px solid var(--brand-primary);
+      padding: 18px 24px;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 16px;
+    }
+
+    .highlight-box h4 {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .highlight-box p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    /* --- Esquema Visual de Arquitectura --- */
+    .architecture-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #fdfbf7;
+      border: 1px solid #eadece;
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .arch-node {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid #eadece;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .arch-node strong {
+      color: var(--brand-primary);
+    }
+
+    .arch-arrow {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin: -4px 0;
+    }
+
+    /* --- Barra de Navegación y Control --- */
+    .controls-bar {
+      height: 72px;
+      background: #ffffff;
+      border-top: 1px solid #eadece;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      background: none;
+      border: 1px solid #eadece;
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg-primary);
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .slide-counter {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* --- Barra de Progreso --- */
+    .progress-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: #eadece;
+      z-index: 110;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--gradient-primary);
+      transition: width 0.3s ease;
+    }
+
+    /* --- Instrucciones para Presentador --- */
+    .presenter-instructions {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(50, 39, 36, 0.85);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      pointer-events: none;
+      opacity: 0.8;
+      z-index: 90;
+      display: flex;
+      gap: 12px;
+    }
+
+    /* --- Soporte Responsivo Móvil --- */
+    @media (max-width: 768px) {
+      .slide {
+        padding: 24px;
+        height: 85vh;
+      }
+      .slide-columns {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .cover-title {
+        font-size: 2.5rem;
+      }
+      .cover-subtitle {
+        font-size: 1.1rem;
+      }
+      .hide-mobile {
+        display: none;
+      }
+    }
+
+    /* --- Estilos para Exportar a PDF (Impresión) --- */
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      
+      .presentation-container {
+        padding: 0 !important;
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+        page-break-after: always !important;
+        page-break-inside: avoid !important;
+        box-shadow: none !important;
+        border: 1px solid #eadece !important;
+        height: 100vh !important;
+        max-height: none !important;
+        width: 100% !important;
+        max-width: none !important;
+        display: flex !important;
+        margin: 0 !important;
+        padding: 40px !important;
+        box-sizing: border-box !important;
+      }
+      
+      .controls-bar, 
+      .presenter-instructions, 
+      .progress-container {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de Progreso Superior -->
+  <div class="progress-container">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <!-- Contenedor Principal de Diapositivas -->
+  <div class="presentation-container">
+
+    <!-- DIAPOSITIVA 1: Portada -->
+    <div class="slide slide-cover active">
+      <div class="cover-badge">PRESENTACIÓN DE PROYECTO</div>
+      <h1 class="cover-title">EL SAZÓN ÚNICO</h1>
+      <p class="cover-subtitle">Muro Social e Inteligente de Recetas de Cocina</p>
+      
+      <div class="cover-meta">
+        <div><strong>Desarrolladores:</strong> Miguel, Antigravity y 3 Monsters</div>
+        <div><strong>Tecnologías:</strong> MongoDB / Express / Vanilla JS</div>
+        <div><strong>Base de Datos:</strong> Arquitectura NoSQL</div>
+      </div>
+    </div>
+
+    <!-- DIAPOSITIVA 2: El Problema -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-category">El Desafío</div>
+        <h2 class="slide-title">El Problema de la Cocina Diaria</h2>
+      </div>
+      <div class="slide-content">
+        <div class="slide-columns">
+          <ul class="slide-list">
+            <li><strong>Monotonía Culinaria:</strong> Dificultad recurrente para decidir qué cocinar con los ingredientes que ya están en el hogar.</li>
+            <li><strong>Desperdicio de Alimentos:</strong> Falta de herramientas para aprovechar ingredientes sueltos o a punto de expirar en la nevera.</li>
+            <li><strong>Falta de Comunidad Activa:</strong> Las plataformas tradicionales son recetarios estáticos sin retroalimentación ni interacción real.</li>
+            <li><strong>Seguridad de Datos:</strong> Exceso de cuentas falsas y sistemas de autenticación débiles en las webs clásicas.</li>
+          </ul>
+          <div class="hide-mobile">
+            <div class="highlight-box">
+              <h4>El Reto Tecnológico</h4>
+              <p>Crear una herramienta web que resuelva la indecisión culinaria de forma fluida, segura y visualmente inspiradora.</p>
+            </div>
+            <div class="highlight-box" style="border-left-color: var(--brand-secondary);">
+              <h4>El Reto Estético</h4>
+              <p>Diseñar una interfaz que se sienta acogedora, natural y con una experiencia de usuario sumamente pulida.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIAPOSITIVA 3: La Solución -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-category">La Respuesta</div>
+        <h2 class="slide-title">La Solución: Un Muro Social Inteligente</h2>
+      </div>
+      <div class="slide-content">
+        <div class="slide-columns">
+          <div class="hide-mobile" style="background: #faf6ee; padding: 32px; border-radius: 16px; text-align: center; border: 1px solid #eadece;">
+            <span style="font-size: 5rem;">🍳</span>
+            <h3 style="margin-top: 12px; font-family: var(--font-heading); color: var(--brand-primary);">El Sazón Único</h3>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 8px;">Conectando ingredientes con personas.</p>
+          </div>
+          <ul class="slide-list">
+            <li><strong>Buscador por Ingredientes:</strong> Permite ingresar los elementos disponibles en casa para recibir ideas al instante.</li>
+            <li><strong>Muro Culinario Dinámico:</strong> Espacio vivo donde los usuarios publican, editan y gestionan sus propias recetas.</li>
+            <li><strong>Retroalimentación Interactiva:</strong> Sistema de comentarios con valoración de 1 a 5 estrellas y promedio acumulado automático.</li>
+            <li><strong>Autenticación Reforzada:</strong> Inicio de sesión protegido, con verificación estricta de Gmail y complejidad de claves.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIAPOSITIVA 4: Arquitectura -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-category">Tecnología</div>
+        <h2 class="slide-title">Arquitectura del Sistema</h2>
+      </div>
+      <div class="slide-content">
+        <div class="slide-columns">
+          <ul class="slide-list">
+            <li><strong>Frontend Ultraligero:</strong> Construido en HTML5 y CSS3 nativo con variables de diseño. JavaScript Vanilla para evitar dependencias pesadas y lograr un rendimiento inmediato.</li>
+            <li><strong>Servidor Robusto:</strong> Node.js con Express, encargado de la lógica del negocio y de exponer una API REST limpia.</li>
+            <li><strong>Base de Datos NoSQL:</strong> MongoDB con Mongoose. Ideal para el almacenamiento flexible de documentos de recetas con listas dinámicas de ingredientes.</li>
+            <li><strong>IA de Ilustración:</strong> Conexión a Google AI Studio (Imagen 4.0) para ilustrar de forma personalizada cada receta en base a su descripción culinaria.</li>
+          </ul>
+          <div class="architecture-diagram">
+            <div class="arch-node">
+              <span>Cliente (Web)</span>
+              <strong>HTML5 / CSS3 / JS</strong>
+            </div>
+            <div class="arch-arrow">↓ API REST (JSON)</div>
+            <div class="arch-node">
+              <span>Servidor REST</span>
+              <strong>Node.js + Express</strong>
+            </div>
+            <div class="arch-arrow">↓ ORM / HTTPS</div>
+            <div class="arch-node" style="border-color: var(--brand-secondary);">
+              <span>Base de Datos y APIs</span>
+              <strong>MongoDB / Google AI</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIAPOSITIVA 5: Búsqueda y Filtros -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-category">Funcionalidad</div>
+        <h2 class="slide-title">Búsqueda Difusa y Doble Filtrado</h2>
+      </div>
+      <div class="slide-content">
+        <div class="slide-columns">
+          <ul class="slide-list">
+            <li><strong>Algoritmo de Levenshtein:</strong> El motor analiza las palabras ingresadas por el usuario y tolera errores de ortografía o tipografía (ej. "cebola" o "tmate"), garantizando resultados válidos.</li>
+            <li><strong>Filtro Bidimensional Local:</strong> El usuario puede cruzar dos variables en tiempo real en la barra principal:
+              <br>&nbsp;&nbsp;• <strong>Dificultad:</strong> Fácil, Media, Alta.
+              <br>&nbsp;&nbsp;• <strong>Tipo de Comida:</strong> Desayunos, Almuerzos, Cenas, Postres.
+            </li>
+            <li><strong>Rendimiento en Microsegundos:</strong> Los filtros secundarios se ejecutan en memoria en el cliente sobre los resultados del buscador, eliminando la latencia del servidor y dando fluidez total.</li>
+          </ul>
+          <div class="hide-mobile">
+            <div class="highlight-box" style="border-left-color: var(--brand-secondary);">
+              <h4>Visualización Clara (Badges)</h4>
+              <p>Las tarjetas y el modal detallado muestran ambas etiquetas (dificultad en terracota y categoría en verde albahaca) de manera organizada para un reconocimiento visual inmediato.</p>
+            </div>
+            <div class="highlight-box" style="border-left-color: var(--brand-gold);">
+              <h4>Formularios Equilibrados</h4>
+              <p>El formulario de creación cuenta con una estructura responsiva de 2x2 para capturar de manera ordenada la preparación, cocción, dificultad y categoría del platillo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIAPOSITIVA 6: Seguridad y Migraciones -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-category">Seguridad</div>
+        <h2 class="slide-title">Seguridad y Robustez en Datos</h2>
+      </div>
+      <div class="slide-content">
+        <div class="slide-columns">
+          <div class="hide-mobile">
+            <div class="highlight-box">
+              <h4>Complejidad de Clave Exigida</h4>
+              <p>Mínimo 8 caracteres, presencia obligatoria de letras mayúsculas, minúsculas y al menos un número.</p>
+            </div>
+            <div class="highlight-box" style="border-left-color: var(--brand-secondary);">
+              <h4>Registro Exclusivo con Gmail</h4>
+              <p>Restricción a dominios "@gmail.com" en el registro, impidiendo correos temporales o falsos.</p>
+            </div>
+          </div>
+          <ul class="slide-list">
+            <li><strong>Validación en Tiempo Real:</strong> El formulario de registro evalúa e ilustra en tiempo real el cumplimiento de las políticas de contraseñas y formato de correo antes del envío.</li>
+            <li><strong>Migraciones de Arranque Automáticas:</strong>
+              <br>• **Usuarios:** Al encender el servidor, escanea la base de datos y asigna correos temporales únicos y seguros a cuentas antiguas para evitar colisiones de índices.
+              <br>• **Clasificación Semántica:** Asigna automáticamente la categoría correspondiente a recetas existentes analizando su título (ej: "cheesecake" pasa a ser "postre" sin intervención humana).
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIAPOSITIVA 7: IA Generativa -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-category">Inteligencia Artificial</div>
+        <h2 class="slide-title">Ilustración Automática con IA</h2>
+      </div>
+      <div class="slide-content">
+        <div class="slide-columns">
+          <ul class="slide-list">
+            <li><strong>Generador Imagen 4.0 Fast:</strong> Conexión REST directa y optimizada a la API de Google AI Studio, enviando un prompt detallado con el título, descripción e ingredientes de la receta.</li>
+            <li><strong>Imágenes Gourmet Únicas:</strong> Genera automáticamente fotografías realistas y profesionales con emplatado gourmet y luz de estudio para cada nueva receta.</li>
+            <li><strong>Sistema de Fallback Semántico:</strong> Si la cuota de la API está inactiva o agotada, el backend analiza la receta y le asigna una imagen premium coincidente desde Unsplash.</li>
+          </ul>
+          <div class="hide-mobile" style="background: var(--bg-tertiary); padding: 20px; border-radius: 16px; border: 1px solid #eadece;">
+            <p style="font-size: 0.85rem; font-family: monospace; color: var(--text-secondary);">
+              // Flujo del Servidor<br>
+              if (API_KEY_ACTIVA) {<br>
+              &nbsp;&nbsp;foto = await llamarGoogleImagen(prompt);<br>
+              } else {<br>
+              &nbsp;&nbsp;foto = obtenerUnsplashSemantico(titulo);<br>
+              }
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIAPOSITIVA 8: Conclusiones -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-category">El Futuro</div>
+        <h2 class="slide-title">Conclusión y Próximos Pasos</h2>
+      </div>
+      <div class="slide-content">
+        <div class="slide-columns">
+          <div class="hide-mobile" style="background: linear-gradient(135deg, #317058 0%, #469a73 100%); padding: 32px; border-radius: 16px; color: #ffffff; border: 1px solid rgba(255,255,255,0.1);">
+            <h3 style="font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: 8px;">Listo para Escalar</h3>
+            <p style="font-size: 0.9rem; opacity: 0.9; line-height: 1.4;">Un software modular, robusto y con un diseño premium enfocado en la experiencia e interacción del usuario.</p>
+          </div>
+          <ul class="slide-list">
+            <li><strong>Impacto Logrado:</strong> Una plataforma culinaria viva, segura, fluida y sumamente atractiva que reacciona inteligentemente a las búsquedas de la comunidad.</li>
+            <li><strong>Próximo Paso 1 (OAuth):</strong> Integración de inicio de sesión social con Google (Google Sign-In) usando el Gmail registrado.</li>
+            <li><strong>Próximo Paso 2 (Cloud):</strong> Migración a la nube usando MongoDB Atlas para la persistencia de datos y despliegue del servidor en Render o AWS.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Barra de Controles Inferior -->
+  <div class="controls-bar">
+    <button class="nav-btn" id="prev-btn" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+      </svg>
+      <span>Anterior</span>
+    </button>
+    
+    <div class="slide-counter" id="slide-counter">1 / 8</div>
+    
+    <button class="nav-btn" id="next-btn">
+      <span>Siguiente</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Lógica de Navegación del Carrusel de Diapositivas -->
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const slideCounter = document.getElementById('slide-counter');
+    const progressBar = document.getElementById('progress-bar');
+    
+    let currentSlideIndex = 0;
+    const totalSlides = slides.length;
+
+    // Actualizar estado de visualización de las diapositivas
+    function updatePresentation() {
+      // Remover clase activa de todos y agregar a la actual
+      slides.forEach((slide, index) => {
+        if (index === currentSlideIndex) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      // Actualizar contador y botones
+      slideCounter.textContent = `${currentSlideIndex + 1} / ${totalSlides}`;
+      prevBtn.disabled = currentSlideIndex === 0;
+      nextBtn.disabled = currentSlideIndex === totalSlides - 1;
+
+      // Actualizar barra de progreso superior
+      const progressPercent = ((currentSlideIndex + 1) / totalSlides) * 100;
+      progressBar.style.width = `${progressPercent}%`;
+    }
+
+    // Navegar a la siguiente diapositiva
+    function nextSlide() {
+      if (currentSlideIndex < totalSlides - 1) {
+        currentSlideIndex++;
+        updatePresentation();
+      }
+    }
+
+    // Navegar a la diapositiva anterior
+    function prevSlide() {
+      if (currentSlideIndex > 0) {
+        currentSlideIndex--;
+        updatePresentation();
+      }
+    }
+
+    // Eventos de botones de control
+    nextBtn.addEventListener('click', nextSlide);
+    prevBtn.addEventListener('click', prevSlide);
+
+    // Eventos de teclado (Flecha izquierda y derecha)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    // Inicializar presentación
+    updatePresentation();
+  </script>
+</body>
+</html>
